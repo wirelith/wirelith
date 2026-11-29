@@ -1,6 +1,6 @@
-# Wirelith Language Specification, v0.1 (draft)
+# Wirelith Language Specification, v0.1
 
-**Status:** draft, unstable. A draft may change in any way until it is released (section 14), and anything may change before 1.0.
+**Status:** released, as the tag `spec-v0.1` (section 14). This version never changes. It is the first released version, so there are no earlier changes to list. Anything may change in later versions before 1.0.
 
 Wirelith is a small plain-text language for low-fidelity wireframes. A source describes one or more screens and the links between them. A renderer turns it into SVG.
 
