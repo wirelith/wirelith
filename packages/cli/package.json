@@ -22,7 +22,7 @@
     "node": ">=22"
   },
   "bin": {
-    "wirelith": "./dist/cli.js"
+    "wirelith": "dist/cli.js"
   },
   "exports": {
     ".": {

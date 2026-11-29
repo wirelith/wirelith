@@ -21,7 +21,7 @@
     "node": ">=22"
   },
   "bin": {
-    "wirelith-mcp": "./dist/bin.js"
+    "wirelith-mcp": "dist/bin.js"
   },
   "exports": {
     ".": {
