@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 
 # Publishes the npm packages. Nothing runs it automatically: a maintainer starts it by hand from
-# main (Actions, Publish, Run workflow) after a release pull request has merged. It runs the
+# a protected package release tag after a release pull request has merged. It runs the
 # checks again, then publishes every package whose version isn't on npm yet, in dependency order,
 # with provenance. Unless "publish" is ticked, it is a dry run that only shows what it would do.
 # See RELEASING.md.
@@ -30,9 +30,9 @@ env:
 
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'package-v')
     runs-on: ubuntu-latest
-    # Only maintainers can approve a run in this environment, and only from main (RELEASING.md).
+    # Only maintainers can approve a run, and only from protected package tags (RELEASING.md).
     environment: npm
     permissions:
       contents: read
@@ -41,11 +41,20 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
+      - name: Verify release ref
+        run: |
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          expected_tag="package-v$(node -p "require('./packages/core/package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$expected_tag" ]; then
+            echo "Expected release tag $expected_tag"
+            exit 1
+          fi
       - run: npm install --global npm@${{ env.NPM_VERSION }} pnpm@${{ env.PNPM_VERSION }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm run lint

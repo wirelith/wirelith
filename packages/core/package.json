@@ -1,6 +1,6 @@
 {
   "name": "@wirelith/core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Parser, validator and SVG renderer for Wirelith, a plain-text language for low-fidelity wireframes.",
   "license": "MIT",
   "type": "module",

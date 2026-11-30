@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 // Publishes the npm packages whose version isn't on npm yet. The Publish workflow
-// (.github/workflows/publish.yml) runs it from main; see RELEASING.md.
+// (.github/workflows/publish.yml) runs it from a protected package tag; see RELEASING.md.
 //
 //   node scripts/release/publish.mjs             a dry run: shows what would be published
 //   node scripts/release/publish.mjs --publish   publishes it
