@@ -1,6 +1,6 @@
 # Releasing
 
-How a version of the specification is released, and how the packages are published. Only maintainers ([MAINTAINERS.md](MAINTAINERS.md)) release, and only from `main`.
+How a version of the specification is released, and how the packages are published. Only maintainers ([MAINTAINERS.md](MAINTAINERS.md)) release from reviewed commits on `main`.
 
 There are two kinds of version, and they are independent (spec section 14):
 
@@ -39,12 +39,12 @@ Every pull request that changes a published package adds a changeset (`pnpm chan
 
 ### Publish
 
-Run the **Publish** workflow (`.github/workflows/publish.yml`) by hand: Actions, Publish, Run workflow, on `main`.
+Create and push a signed `package-v<VERSION>` tag on the merged release commit, using the version of `@wirelith/core`. Run the **Publish** workflow (`.github/workflows/publish.yml`) by hand against that tag. The workflow verifies that its commit is on `main` and that the tag matches the core version.
 
 1. **Run it first with "publish" unticked.** That is a dry run. Its log lists each package and version it would publish, and the files in each.
 2. **Run it again with "publish" ticked,** and approve the run in the `npm` environment.
 
-It runs the checks again, then publishes, in dependency order, each package whose version isn't on npm yet. A package already on npm is skipped, so a run that stopped part way can be run again. Packages are published with provenance, which links each one to the commit and the workflow run that built it.
+It runs the checks again, then publishes, in dependency order, each package whose version isn't on npm yet. A package already on npm is skipped, so a run that stopped part way can be run again. Packages are published with provenance, which links each one to the package tag, commit and workflow run that built it. Include a core patch changeset when preparing a package release that would otherwise leave the tag version unchanged.
 
 After publishing, check that each package's page on npm shows the version and its provenance, and that `npx @wirelith/cli --help` works.
 
@@ -53,10 +53,10 @@ After publishing, check that each package's page on npm shows the version and it
 These are settings outside the files in this repository. A maintainer makes them once.
 
 - **npm:** the `@wirelith` scope belongs to an npm organisation whose members are the maintainers, with two-factor authentication required.
-- **The `npm` environment** in this repository's settings: deployments only from `main`, and required reviewers who are maintainers. Create it before the first run, because a workflow that names an environment that doesn't exist creates it with no protection.
+- **The `npm` environment** in this repository's settings: deployments only from `package-v*` tags, and required reviewers who are maintainers. Create it before the first run, because a workflow that names an environment that doesn't exist creates it with no protection.
 - **A trusted publisher for each package** on npm: repository `wirelith/wirelith`, workflow `publish.yml`, environment `npm`. A new trusted publisher must be used within 2 days.
 - **The first publish of a package.** npm sets up a trusted publisher on the package's settings page, so a package may have to exist first. If it does, publish the first version with a granular access token that can publish only the `@wirelith` packages and expires soon. Store it as the secret `NPM_TOKEN` in the `npm` environment, run the workflow, then add the trusted publishers, delete the secret and revoke the token.
-- **A tag ruleset** that stops `spec-v*` tags from being moved or deleted.
+- **Tag rulesets** that prevent moving or deleting `spec-v*` and `package-v*` tags, and reserve creation of `package-v*` tags for repository admins.
 
 ## Python
 

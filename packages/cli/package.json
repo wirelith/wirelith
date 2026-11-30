@@ -1,6 +1,6 @@
 {
   "name": "@wirelith/cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The Wirelith command-line tool: render wireframes to SVG and PNG, check, format and extract sources.",
   "license": "MIT",
   "type": "module",
