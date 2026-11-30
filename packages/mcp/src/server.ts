@@ -16,11 +16,12 @@ import {
   validate,
 } from '@wirelith/core';
 import { AI_SPEC } from '@wirelith/core/ai-spec';
+import manifest from '../package.json' with { type: 'json' };
 
 /** Protocol versions this server speaks, newest first. */
 export const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 export const SERVER_NAME = 'wirelith';
-export const SERVER_VERSION = '0.1.0';
+export const SERVER_VERSION = manifest.version;
 export const AI_SPEC_URI = 'wirelith://spec/ai-spec';
 
 /** Longest message accepted, in UTF-16 code units: a 64 KB source, escaped, fits easily. */

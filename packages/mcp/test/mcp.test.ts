@@ -46,7 +46,8 @@ describe('with the official client, in process', () => {
   });
 
   it('negotiates a protocol version and describes itself', () => {
-    expect(client.getServerVersion()).toMatchObject({ name: 'wirelith', version: '0.1.0' });
+    const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+    expect(client.getServerVersion()).toMatchObject({ name: 'wirelith', version: manifest.version });
     expect(client.getServerCapabilities()).toMatchObject({ tools: {}, resources: {}, prompts: {} });
     expect(client.getInstructions()).toContain(AI_SPEC_URI);
   });

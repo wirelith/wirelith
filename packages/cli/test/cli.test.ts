@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AI_SPEC } from '../../core/src/ai-spec.js';
+import { SPEC_VERSION } from '../../core/src/index.js';
 import { type Io, main } from '../src/main.js';
 
 const SIGN_IN =
@@ -196,7 +197,10 @@ describe('extract, prompt, help and errors', () => {
     expect((await cli(['render', '--scale', '0'], SIGN_IN)).code).toBe(2);
     expect((await cli(['render', '--bogus'], SIGN_IN)).code).toBe(2);
     expect((await cli(['render', 'missing.wirelith'])).code).toBe(3);
-    expect((await cli(['--version'])).stdout).toMatch(/^wirelith 0\.1\.0 \(specification 0\.1\)/);
+    const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+    expect((await cli(['--version'])).stdout.trim()).toBe(
+      `wirelith ${manifest.version} (specification ${SPEC_VERSION})`,
+    );
     expect((await cli([])).code).toBe(2);
     expect((await cli(['--help'])).code).toBe(0);
   });
