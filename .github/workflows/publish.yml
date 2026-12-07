@@ -108,7 +108,7 @@ jobs:
             echo "Expected release tag python-v$version"
             exit 1
           fi
-          if ! grep -qx "__version__ = \"$version\"" ports/python/src/wirelith/__init__.py; then
+          if ! grep -qxF "__version__ = \"$version\"" ports/python/src/wirelith/__init__.py; then
             echo "__version__ in ports/python/src/wirelith/__init__.py is not $version"
             exit 1
           fi
