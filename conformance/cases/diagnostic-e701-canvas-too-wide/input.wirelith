@@ -1,0 +1,39 @@
+// Every linked modal gets a frame of its own, in a column beside the screen. Thirteen
+// desktop columns make one group wider than the 16,000 px canvas.
+screen "Settings" desktop #settings
+  button "Open panel 1" -> #panel1
+  button "Open panel 2" -> #panel2
+  button "Open panel 3" -> #panel3
+  button "Open panel 4" -> #panel4
+  button "Open panel 5" -> #panel5
+  button "Open panel 6" -> #panel6
+  button "Open panel 7" -> #panel7
+  button "Open panel 8" -> #panel8
+  button "Open panel 9" -> #panel9
+  button "Open panel 10" -> #panel10
+  button "Open panel 11" -> #panel11
+  button "Open panel 12" -> #panel12
+  modal "Panel 1" #panel1
+    text "Panel 1"
+  modal "Panel 2" #panel2
+    text "Panel 2"
+  modal "Panel 3" #panel3
+    text "Panel 3"
+  modal "Panel 4" #panel4
+    text "Panel 4"
+  modal "Panel 5" #panel5
+    text "Panel 5"
+  modal "Panel 6" #panel6
+    text "Panel 6"
+  modal "Panel 7" #panel7
+    text "Panel 7"
+  modal "Panel 8" #panel8
+    text "Panel 8"
+  modal "Panel 9" #panel9
+    text "Panel 9"
+  modal "Panel 10" #panel10
+    text "Panel 10"
+  modal "Panel 11" #panel11
+    text "Panel 11"
+  modal "Panel 12" #panel12
+    text "Panel 12"

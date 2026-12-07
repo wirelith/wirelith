@@ -34,7 +34,7 @@ for d in validate(source):            # every diagnostic (spec section 15), sort
 ```
 
 - `parse(source)` returns a dict with `"tree"` and `"diagnostics"`.
-- `validate(source, themes=None, default_theme=None, *, screen=None)` returns a list of diagnostics. `themes` and `default_theme` are the host's themes and default theme (spec section 9.4), as in core's `themes` and `defaultTheme` options. `screen` is the render option of that name: when it is given, only that screen or overlay is laid out, as in core, so only its layout warnings are reported.
+- `validate(source, themes=None, default_theme=None, *, screen=None, notes=True, flows=True)` returns a list of diagnostics. `themes` and `default_theme` are the host's themes and default theme (spec section 9.4), as in core's `themes` and `defaultTheme` options. `screen`, `notes` and `flows` are the render options of those names. They change what the overview draws, and so its layout warnings and its size: when `screen` is given, only that screen or overlay is laid out, as in core, and with `notes=False` or `flows=False` the notes lists or the arrow lanes take no room.
 - A diagnostic is a dict with `code`, `severity` (`"error"` or `"warning"`), `line`, `column`, `message` and, when there is one, `hint`. Lines and columns count from 1; columns count Unicode code points.
 
 Whole numbers in the tree are Python ints and other numbers are floats, so the tree reads as JSON data the same way core's does.
@@ -46,7 +46,7 @@ PYTHONPATH=ports/python/src python3 -m wirelith tree < screen.wirelith
 PYTHONPATH=ports/python/src python3 -m wirelith diagnostics < screen.wirelith
 ```
 
-Each reads a source on standard input as UTF-8 and writes one JSON value on standard output: the syntax tree, or the array of diagnostics. Render options are read as JSON from the `WIRELITH_OPTIONS` environment variable; `themes`, `defaultTheme` and `screen` change the diagnostics. This is the command contract of the conformance runner (`conformance/README.md`).
+Each reads a source on standard input as UTF-8 and writes one JSON value on standard output: the syntax tree, or the array of diagnostics. Render options are read as JSON from the `WIRELITH_OPTIONS` environment variable; `themes`, `defaultTheme`, `screen`, `notes` and `flows` change the diagnostics. This is the command contract of the conformance runner (`conformance/README.md`).
 
 ## Tests
 
@@ -79,13 +79,13 @@ python3 ports/python/scripts/sync_data.py
 python3 ports/python/scripts/sync_data.py --check
 ```
 
-## The one known difference
+## The output canvas
 
-Core reports `E701` when the rendered output would be wider or taller than 16,000 px on either side (spec section 16). Working that out needs the whole overview: frames placed in bands, notes and arrow lanes. This package does not build the overview, so it never reports that `E701`. Every other diagnostic `validate` gives, including the layout warnings `W601` and `W602` and the other `E701` size caps, matches core.
+`E701` is also reported when the rendered output would be wider or taller than 16,000 px on either side (spec section 16). Working that out needs the whole overview, so this package builds as much of it as the size needs (`src/wirelith/overview.py`): frames placed in groups and bands, notes lists below their screens, and the lanes above each band that arrows run in. It does not draw the arrows themselves. Like core, it then reports that `E701` alone.
 
 ## How it follows core
 
-The layout warnings depend on exact widths, so the layout code follows core's arithmetic step by step: IEEE doubles, the same order of operations, rounding to the nearest 0.5 with halves up (`floor(2x + 0.5) / 2`), text widths summed in whole font units and then scaled, and equal shares where the last share takes what is left. Where Python and JavaScript differ (number formatting, `trim`, integer checks, `Math.max` with NaN, and `sum`, which may compensate rounding in newer Pythons), the helpers in `src/wirelith/_js.py` give the JavaScript result.
+The layout warnings and the size of the canvas depend on exact widths, so the layout code follows core's arithmetic step by step: IEEE doubles, the same order of operations, rounding to the nearest 0.5 with halves up (`floor(2x + 0.5) / 2`), text widths summed in whole font units and then scaled, and equal shares where the last share takes what is left. Where Python and JavaScript differ (number formatting, `trim`, integer checks, `Math.max` with NaN, and `sum`, which may compensate rounding in newer Pythons), the helpers in `src/wirelith/_js.py` give the JavaScript result.
 
 ## License
 

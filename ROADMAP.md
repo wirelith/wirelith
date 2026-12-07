@@ -28,7 +28,7 @@ This page lists what has to be true before 1.0. Each item links to the issue or 
 
 - [x] `@wirelith/core` passes every conformance case.
 - [x] The Python validator passes every tree and diagnostics case.
-- [ ] **The Python validator reports the output-canvas size (`E701` after layout).** It is the one diagnostic it doesn't report yet.
+- [x] **The Python validator reports the output-canvas size (`E701` after layout).** It builds as much of the overview as the size needs, and two conformance cases cover a canvas too wide and too tall.
 - [ ] Wanted, not required: a renderer written independently of core that passes the whole suite.
 
 ## Checked by a person

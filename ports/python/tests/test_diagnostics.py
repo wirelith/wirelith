@@ -87,6 +87,46 @@ class LayoutTest(unittest.TestCase):
         self.assertEqual(found(source), [("E201", 4, 3)])
 
 
+def inbox(rows: int) -> str:
+    """A phone screen with variants: every variant is a row of its group, one below another."""
+    source = 'screen "Inbox" phone #inbox\n'
+    for i in range(1, rows):
+        source += f'screen "Inbox" #inbox{i} of=#inbox state="State {i}"\n'
+    return source
+
+
+class OutputCanvasTest(unittest.TestCase):
+    """The output canvas is measured after layout (spec section 16). The sizes are core's."""
+
+    def test_a_canvas_too_tall_is_the_only_diagnostic(self) -> None:
+        # The unknown flag's W202 is dropped: past a cap, only that E701 is reported.
+        d = validate(inbox(19) + '  text "Hi" bogus\n')
+        self.assertEqual([(x["code"], x["line"], x["column"]) for x in d], [("E701", 1, 1)])
+        self.assertEqual(
+            d[0]["message"], "The output would be 454 by 17284 px; the limit is 16,000 px on either side"
+        )
+
+    def test_a_canvas_that_fits(self) -> None:
+        self.assertEqual(found(inbox(17)), [])
+
+    def test_notes_count_unless_they_are_off(self) -> None:
+        note = " ".join(["word"] * 99)
+        source = 'screen "Inbox" phone #inbox\n'
+        for i in range(1, 17):
+            source += f'screen "Inbox" #inbox{i} of=#inbox state="State {i}"\n'
+            if i <= 3:
+                source += f'  note "{note}"\n'
+        self.assertIn("by 16158 px", validate(source)[0]["message"])
+        self.assertEqual(found(source, notes=False), [])
+
+    def test_lanes_count_unless_flows_are_off(self) -> None:
+        source = inbox(17)
+        for i in range(1, 16):
+            source += f'flow #inbox{i} -> #inbox{i + 1} "Next"\nflow #inbox{i + 1} -> #inbox{i} "Back"\n'
+        self.assertIn("by 16188 px", validate(source)[0]["message"])
+        self.assertEqual(found(source, flows=False), [])
+
+
 class ThemeTest(unittest.TestCase):
     def test_theme_block_tokens(self) -> None:
         source = 'theme "brand" extends=ink\n  color.text #1f2228\n  radius 40\n  shadow 2\nscreen "Home"\n'
