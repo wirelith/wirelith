@@ -2,7 +2,7 @@
 
 Wirelith is a small plain-text language for low-fidelity wireframes: screens, layout, forms, tables, states, and click-through flows between screens. You write it in a markdown code fence, and a renderer turns it into a clean SVG or PNG.
 
-> **Status: 0.x, unstable.** The language is at version 0.1. Nothing is published to a package registry yet, and anything may change before 1.0. [ROADMAP.md](ROADMAP.md) lists what has to happen before then.
+> **Status: 0.x, unstable.** The language is at version 0.1, released in the tag `spec-v0.1`. The npm packages are published at 0.x, and anything may change before 1.0. The Python validator isn't on PyPI yet. [ROADMAP.md](ROADMAP.md) lists what has to happen before 1.0.
 
 **Try it in your browser** at [play.wirelith.dev](https://play.wirelith.dev): write a source and see its problems and its rendering as you type. Everything runs in the page, and nothing you type is sent anywhere. The playground runs `@wirelith/core` from a recent commit of this repository, so it can be a little behind `main`.
 
@@ -47,7 +47,14 @@ The picture is drawn by the command-line tool from [docs/readme-example.wirelith
 
 ## Install
 
-The packages are not published yet, so build them from this repository. You need Node.js 22 or newer and pnpm 11.
+You need Node.js 22 or newer.
+
+```sh
+npm install --global @wirelith/cli   # the wirelith command
+npm install @wirelith/core           # the library, to use in code
+```
+
+To build everything from this repository instead, you also need pnpm 11:
 
 ```sh
 git clone https://github.com/wirelith/wirelith.git
@@ -63,14 +70,14 @@ The Python validator needs Python 3.11 or newer and nothing else. See [ports/pyt
 ### Command line
 
 ```sh
-node packages/cli/dist/cli.js render designs.md --format png -o out   # every wirelith fence, one PNG each
-node packages/cli/dist/cli.js render signin.wirelith                    # signin.svg next to it
-node packages/cli/dist/cli.js check designs.md                          # diagnostics; exit 1 on errors
-node packages/cli/dist/cli.js fmt --write signin.wirelith               # canonical form
-node packages/cli/dist/cli.js extract out/designs-1.png                 # the source a picture carries
+wirelith render designs.md --format png -o out   # every wirelith fence, one PNG each
+wirelith render signin.wirelith                    # signin.svg next to it
+wirelith check designs.md                          # diagnostics; exit 1 on errors
+wirelith fmt --write signin.wirelith               # canonical form
+wirelith extract out/designs-1.png                 # the source a picture carries
 ```
 
-Once installed, the command is `wirelith`. See [packages/cli](packages/cli) for every option.
+See [packages/cli](packages/cli) for every option.
 
 ### In code
 
@@ -84,12 +91,12 @@ const { svg, diagnostics } = render(source); // svg is null when the source has 
 
 ### For AI agents
 
-`wirelith-mcp` is a local Model Context Protocol server over standard input and output. It offers the whole language on one page, and tools to validate, render and convert sources:
+`wirelith-mcp` is a local Model Context Protocol server over standard input and output. It offers the whole language on one page, and tools to validate, render and convert sources. Install it with `npm install --global @wirelith/mcp`, then:
 
 ```json
 {
   "mcpServers": {
-    "wirelith": { "command": "node", "args": ["/path/to/wirelith/packages/mcp/dist/bin.js"] }
+    "wirelith": { "command": "wirelith-mcp" }
   }
 }
 ```
