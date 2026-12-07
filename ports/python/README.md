@@ -4,7 +4,11 @@ A parser and validator for Wirelith, the plain-text language for low-fidelity wi
 
 It does not render. There is no SVG output.
 
-**Status:** 0.x and unstable. The API may change in any release. The package is not published; use it from this repository.
+**Status:** 0.x and unstable. The API may change in any release. It is published on PyPI as [`wirelith`](https://pypi.org/project/wirelith/), with attestations that link each file to the release workflow that built it.
+
+```sh
+pip install wirelith
+```
 
 Try Wirelith in your browser at [play.wirelith.dev](https://play.wirelith.dev). The playground renders with the JavaScript implementation, `@wirelith/core`.
 
@@ -42,9 +46,11 @@ Whole numbers in the tree are Python ints and other numbers are floats, so the t
 ### Command line
 
 ```sh
-PYTHONPATH=ports/python/src python3 -m wirelith tree < screen.wirelith
-PYTHONPATH=ports/python/src python3 -m wirelith diagnostics < screen.wirelith
+python3 -m wirelith tree < screen.wirelith
+python3 -m wirelith diagnostics < screen.wirelith
 ```
+
+From a checkout without installing, put `PYTHONPATH=ports/python/src` in front of each command.
 
 Each reads a source on standard input as UTF-8 and writes one JSON value on standard output: the syntax tree, or the array of diagnostics. Render options are read as JSON from the `WIRELITH_OPTIONS` environment variable; `themes`, `defaultTheme`, `screen`, `notes` and `flows` change the diagnostics. This is the command contract of the conformance runner (`conformance/README.md`).
 
