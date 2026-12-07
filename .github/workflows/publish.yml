@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: MIT
 
-# Publishes the npm packages. Nothing runs it automatically: a maintainer starts it by hand from
-# a protected package release tag after a release pull request has merged. It runs the
-# checks again, then publishes every package whose version isn't on npm yet, in dependency order,
-# with provenance. Unless "publish" is ticked, it is a dry run that only shows what it would do.
-# See RELEASING.md.
+# Publishes the packages. Nothing runs it automatically: a maintainer starts it by hand from a
+# protected release tag after a release pull request has merged. From a `package-v*` tag it
+# publishes the npm packages: it runs the checks again, then publishes every package whose version
+# isn't on npm yet, in dependency order, with provenance. From a `python-v*` tag it publishes the
+# Python package to PyPI, with attestations, the same way. Unless "publish" is ticked, it is a dry
+# run that only shows what it would do. See RELEASING.md.
 
 name: Publish
 
@@ -77,3 +78,71 @@ jobs:
           else
             node scripts/release/publish.mjs
           fi
+
+  pypi:
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'python-v')
+    runs-on: ubuntu-latest
+    # Only maintainers can approve a run, and only from protected Python tags (RELEASING.md).
+    environment: pypi
+    permissions:
+      contents: read
+      # Trusted publishing (OIDC) and attestations.
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      # For the conformance runner.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Verify release ref
+        run: |
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          version="$(python3 -c "import tomllib; print(tomllib.load(open('ports/python/pyproject.toml', 'rb'))['project']['version'])")"
+          if [ "$GITHUB_REF_NAME" != "python-v$version" ]; then
+            echo "Expected release tag python-v$version"
+            exit 1
+          fi
+          if ! grep -qx "__version__ = \"$version\"" ports/python/src/wirelith/__init__.py; then
+            echo "__version__ in ports/python/src/wirelith/__init__.py is not $version"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - run: python3 ports/python/scripts/sync_data.py --check
+      - run: python3 -m unittest discover -s ports/python/tests -t ports/python
+      - run: node conformance/runner/run.mjs --tree "python3 -m wirelith tree" --diagnostics "python3 -m wirelith diagnostics"
+        env:
+          PYTHONPATH: ports/python/src
+      - name: Build the sdist and the wheel
+        run: |
+          python3 -m venv "$RUNNER_TEMP/build"
+          "$RUNNER_TEMP/build/bin/pip" install --require-hashes --no-deps -r ports/python/scripts/build-requirements.txt
+          "$RUNNER_TEMP/build/bin/python" -m build --no-isolation --outdir dist ports/python
+          ls -l dist
+          for f in dist/*.whl; do python3 -m zipfile -l "$f"; done
+          for f in dist/*.tar.gz; do tar -tzvf "$f"; done
+      - name: Check whether this version is on PyPI
+        run: |
+          status="$(curl -s -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/wirelith/$VERSION/json")"
+          if [ "$status" = 200 ]; then
+            echo "wirelith $VERSION is already on PyPI; nothing to publish."
+            echo "PUBLISHED=true" >> "$GITHUB_ENV"
+          elif [ "$status" = 404 ]; then
+            echo "wirelith $VERSION is not on PyPI yet."
+          else
+            echo "PyPI answered $status"
+            exit 1
+          fi
+      - name: Dry run
+        if: ${{ !inputs.publish && env.PUBLISHED != 'true' }}
+        run: echo "A real run would publish wirelith $VERSION to PyPI, the files listed above."
+      - name: Publish
+        if: ${{ inputs.publish && env.PUBLISHED != 'true' }}
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist

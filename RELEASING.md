@@ -56,11 +56,28 @@ These are settings outside the files in this repository. A maintainer makes them
 - **The `npm` environment** in this repository's settings: deployments only from `package-v*` tags, and required reviewers who are maintainers. Create it before the first run, because a workflow that names an environment that doesn't exist creates it with no protection.
 - **A trusted publisher for each package** on npm: repository `wirelith/wirelith`, workflow `publish.yml`, environment `npm`. A new trusted publisher must be used within 2 days.
 - **The first publish of a package.** npm sets up a trusted publisher on the package's settings page, so a package may have to exist first. If it does, publish the first version with a granular access token that can publish only the `@wirelith` packages and expires soon. Store it as the secret `NPM_TOKEN` in the `npm` environment, run the workflow, then add the trusted publishers, delete the secret and revoke the token.
-- **Tag rulesets** that prevent moving or deleting `spec-v*` and `package-v*` tags, and reserve creation of `package-v*` tags for repository admins.
+- **The `pypi` environment:** deployments only from `python-v*` tags, and required reviewers who are maintainers. Like `npm`, create it before the first run.
+- **A trusted publisher for `wirelith`** on PyPI: owner `wirelith`, repository `wirelith`, workflow `publish.yml`, environment `pypi`. The project already exists (a 0.0.0 placeholder), so no token is ever needed.
+- **Tag rulesets** that prevent moving or deleting `spec-v*`, `package-v*` and `python-v*` tags, and reserve creation of `package-v*` and `python-v*` tags for repository admins.
 
-## Python
+## Publishing the Python package
 
-The `wirelith` package on PyPI isn't published yet. It will be once the Python validator reports `E701` for the output canvas ([ROADMAP.md](ROADMAP.md)), so that it reports every diagnostic core does. Until then, use it from this repository.
+The Python validator in `ports/python` is published to PyPI as `wirelith`. Its version is its own, in `ports/python/pyproject.toml` and `__version__` in `ports/python/src/wirelith/__init__.py`, which must agree.
+
+1. **Open a release pull request** that sets both to the new version and updates any README that names a spec version.
+2. **Merge it.**
+3. **Create and push a signed `python-v<VERSION>` tag** on the merge commit:
+
+   ```sh
+   git fetch origin
+   git tag -s python-v0.1.0 <merge commit> -m "wirelith for Python 0.1.0"
+   git push origin python-v0.1.0
+   ```
+
+4. **Run the Publish workflow against that tag,** first with "publish" unticked. The dry run checks that the commit is on `main` and that the tag matches the version, runs the Python tests and the conformance suite, and builds the sdist and the wheel with the pinned tools in `ports/python/scripts/build-requirements.txt`. Its log lists the files in each.
+5. **Run it again with "publish" ticked,** and approve the run in the `pypi` environment. It publishes through trusted publishing, with attestations that link each file to the tag, commit and workflow run that built it. A version already on PyPI is skipped.
+
+After publishing, check that the project page on PyPI shows the version and its attestations, and that `pip install wirelith==<VERSION>` and `python3 -m wirelith diagnostics` work.
 
 ## The first release
 

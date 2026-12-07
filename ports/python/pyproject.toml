@@ -25,14 +25,12 @@ Playground = "https://play.wirelith.dev"
 [tool.hatch.build.targets.wheel]
 packages = ["src/wirelith"]
 
-# The repository's LICENSE and NOTICE travel with the package. They aren't copied into this folder,
-# because the copyright holder's name may appear in the repository only in the root files.
-[tool.hatch.build.targets.wheel.force-include]
-"../../LICENSE" = "wirelith/LICENSE"
-"../../NOTICE" = "wirelith/NOTICE"
+# The repository's LICENSE and NOTICE travel with the package: hatch_build.py puts them in the
+# wheel, whether it is built from a checkout or from the sdist.
+[tool.hatch.build.targets.wheel.hooks.custom]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/wirelith", "tests", "scripts", "README.md"]
+include = ["src/wirelith", "tests", "scripts", "README.md", "hatch_build.py"]
 
 [tool.hatch.build.targets.sdist.force-include]
 "../../LICENSE" = "LICENSE"
