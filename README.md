@@ -2,7 +2,7 @@
 
 Wirelith is a small plain-text language for low-fidelity wireframes: screens, layout, forms, tables, states, and click-through flows between screens. You write it in a markdown code fence, and a renderer turns it into a clean SVG or PNG.
 
-> **Status: 0.x, unstable.** The language is at version 0.1, released in the tag `spec-v0.1`. The npm packages are published at 0.x, and anything may change before 1.0. The Python validator isn't on PyPI yet. [ROADMAP.md](ROADMAP.md) lists what has to happen before 1.0.
+> **Status: 0.x, unstable.** The language is at version 0.1, released in the tag `spec-v0.1`. The npm packages and the Python validator (on PyPI) are published at 0.x, and anything may change before 1.0. [ROADMAP.md](ROADMAP.md) lists what has to happen before 1.0.
 
 **Try it in your browser** at [play.wirelith.dev](https://play.wirelith.dev): write a source and see its problems and its rendering as you type. Everything runs in the page, and nothing you type is sent anywhere. The playground runs `@wirelith/core` from a recent commit of this repository, so it can be a little behind `main`.
 
@@ -106,7 +106,8 @@ An agent without MCP can read [spec/ai-spec.md](spec/ai-spec.md), or the output 
 ### Python
 
 ```sh
-PYTHONPATH=ports/python/src python3 -m wirelith diagnostics < signin.wirelith
+pip install wirelith
+python3 -m wirelith diagnostics < signin.wirelith
 ```
 
 It parses and validates with the same diagnostics as core, and does not render.
