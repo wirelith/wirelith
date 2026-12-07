@@ -56,5 +56,5 @@ These can't be checked by CI. They were listed as not verified when v0.1 was fin
   - tags for spec versions;
   - who may release.
 
-  See [RELEASING.md](RELEASING.md). The packages are published by the Publish workflow, by hand, from `main`.
+  See [RELEASING.md](RELEASING.md). The packages are published by the Publish workflow, by hand, from protected release tags on `main`: `package-v*` for npm and `python-v*` for PyPI.
 - [ ] **Release 1.0** of the spec, the conformance suite and the reference packages together.
