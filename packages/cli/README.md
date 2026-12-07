@@ -2,7 +2,11 @@
 
 The `wirelith` command: renders Wirelith sources to SVG and PNG, and checks, formats and extracts them.
 
-**Status: 0.x, unstable, not yet published.**
+**Status: 0.x, unstable.**
+
+```sh
+npm install --global @wirelith/cli
+```
 
 Try Wirelith in your browser at [play.wirelith.dev](https://play.wirelith.dev).
 

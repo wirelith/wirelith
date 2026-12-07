@@ -2,7 +2,11 @@
 
 A local [Model Context Protocol](https://modelcontextprotocol.io) server for Wirelith. It lets any MCP client or AI agent learn the language, check sources, and draw them.
 
-**Status: 0.x, unstable, not yet published.**
+**Status: 0.x, unstable.**
+
+```sh
+npm install --global @wirelith/mcp
+```
 
 Try Wirelith in your browser at [play.wirelith.dev](https://play.wirelith.dev).
 
@@ -34,7 +38,7 @@ Any MCP client that can start a local server over stdio can use it. The configur
 }
 ```
 
-`wirelith-mcp` is the command this package installs. Until it is published, build it from this repository and point the client at `node packages/mcp/dist/bin.js`.
+`wirelith-mcp` is the command this package installs, with `npm install --global @wirelith/mcp`. To run it from a clone of this repository instead, point the client at `node packages/mcp/dist/bin.js`.
 
 ## License
 

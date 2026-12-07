@@ -2,7 +2,11 @@
 
 The parser, validator, layout engine and SVG renderer for Wirelith, a plain-text language for low-fidelity wireframes.
 
-**Status: 0.x, unstable, not yet published.** It implements the [Wirelith specification](https://github.com/wirelith/wirelith/blob/main/spec/spec.md), version 0.1.
+**Status: 0.x, unstable.** It implements the [Wirelith specification](https://github.com/wirelith/wirelith/blob/main/spec/spec.md), version 0.1, as released in the tag `spec-v0.1`.
+
+```sh
+npm install @wirelith/core
+```
 
 Try Wirelith in your browser at [play.wirelith.dev](https://play.wirelith.dev).
 
