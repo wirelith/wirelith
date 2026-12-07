@@ -6,7 +6,8 @@
     python -m wirelith diagnostics  read a source on stdin, write its diagnostics as JSON
 
 Render options are read as JSON from the WIRELITH_OPTIONS environment variable. `themes`,
-`defaultTheme` and `screen` change the diagnostics; the others are checked but not used.
+`defaultTheme`, `screen`, `notes` and `flows` change the diagnostics; the others are checked
+but not used.
 """
 
 from __future__ import annotations
@@ -61,7 +62,13 @@ def main(argv: list[str]) -> int:
             options = _options()
             _write(
                 validate(
-                    source, options.get("themes"), options.get("defaultTheme"), screen=options.get("screen")
+                    source,
+                    options.get("themes"),
+                    options.get("defaultTheme"),
+                    screen=options.get("screen"),
+                    # As in core, anything but false leaves notes and arrows on.
+                    notes=options.get("notes") is not False,
+                    flows=options.get("flows") is not False,
                 )
             )
     except ValueError as e:
